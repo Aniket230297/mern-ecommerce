@@ -37,6 +37,16 @@ function ProductDetails() {
 
   const handleAddToCart = async () => {
     setCartLoading(true);
+    const token= localStorage.getItem("token")
+    console.log(token)
+
+    if(!token){
+      toast.error("log in to your account", {
+        duration: 3000
+      });
+      setCartLoading(false);
+      return;
+    }
     try {
       await addToCart(product._id, quantity);
         await fetchCart();
@@ -44,6 +54,7 @@ function ProductDetails() {
       toast.success("Product added to cart");
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to add product");
+      console.log("error.response?.data?.messag", error.response?.data?.messag)
     } finally {
       setCartLoading(false);
     }

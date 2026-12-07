@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 function Login() {
   const navigate = useNavigate();
   const { login, user } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
 
   const [form, setForm] = useState({
     email: "",
@@ -33,6 +34,10 @@ function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (isLoading) return;
+
+    setIsLoading(true);
+
     try {
       const { data } = await API.post("/auth/login", form);
 
@@ -45,6 +50,8 @@ function Login() {
       });
     } catch (error) {
       toast.error(error.response?.data?.message || "Login Failed");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -121,9 +128,17 @@ function Login() {
 
               <button
                 type="submit"
-                className="w-full bg-[#2563EB] hover:bg-[#1D4ED8]  text-white py-3 rounded-xl font-semibold"
+                disabled={isLoading}
+                className="w-full bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-blue-400 disabled:cursor-not-allowed text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2"
               >
-                Login
+                {isLoading ? (
+                  <>
+                    <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                    Logging in...
+                  </>
+                ) : (
+                  "Login"
+                )}
               </button>
 
               {/* <div className="flex items-center gap-3">

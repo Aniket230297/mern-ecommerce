@@ -7,6 +7,7 @@ import {
   removeCartItem,
   clearCart,
 } from "../services/cart.service";
+import { useCart } from "../context/CartContext";
 
 import Loader from "../components/common/Loader";
 import EmptyState from "../components/common/EmptyState";
@@ -15,6 +16,7 @@ import toast from "react-hot-toast";
 function Cart() {
   const [cart, setCart] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { fetchCart: refreshCartCount } = useCart();
 
   const fetchCart = async () => {
     try {
@@ -34,7 +36,9 @@ function Cart() {
   const handleIncrease = async (item) => {
     try {
       await updateCartQuantity(item.product._id, item.quantity + 1);
-      fetchCart();
+
+      await fetchCart();
+      await refreshCartCount();
     } catch (error) {
       toast.error(error.response?.data?.message || "Unable to update cart");
     }
@@ -45,7 +49,9 @@ function Cart() {
 
     try {
       await updateCartQuantity(item.product._id, item.quantity - 1);
-      fetchCart();
+
+      await fetchCart();
+      await refreshCartCount();
     } catch (error) {
       toast.error(error.response?.data?.message || "Unable to update cart");
     }
@@ -54,8 +60,11 @@ function Cart() {
   const handleRemove = async (productId) => {
     try {
       await removeCartItem(productId);
+
+      await fetchCart();
+      await refreshCartCount();
+
       toast.success("Item removed");
-      fetchCart();
     } catch (error) {
       toast.error(error.response?.data?.message || "Unable to remove item");
     }
@@ -64,8 +73,11 @@ function Cart() {
   const handleClearCart = async () => {
     try {
       await clearCart();
+
+      await fetchCart();
+      await refreshCartCount();
+
       toast.success("Cart cleared");
-      fetchCart();
     } catch (error) {
       toast.error(error.response?.data?.message || "Unable to clear cart");
     }

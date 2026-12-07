@@ -51,7 +51,7 @@ function SearchBar({ keyword, setKeyword, onAISearch, aiLoading = false }) {
           <Sparkles size={19} />
         )}
 
-        {aiLoading ? "Understanding..." : "AI Search"}
+        {aiLoading ? "Understanding..." : "Search"}
       </button>
     </form>
   );
